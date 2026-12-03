@@ -28,13 +28,13 @@ export const TableFooter = ({
     <div className="flex flex-1 justify-between sm:hidden">
       <button
         type="button"
-        className="relative inline-flex items-center rounded-md border border-gray-300 px-4 py-2 text-sm text-primary-500 hover:bg-gray-50/20 disabled:opacity-80"
+        className="relative inline-flex items-center rounded-md border border-white/30 px-4 py-2 text-sm text-gray-100 hover:bg-white/10 disabled:opacity-80"
         onClick={previousPage}
         disabled={!canPreviousPage}
       >Anterior</button>
       <button
         type="button"
-        className="relative ml-3 inline-flex items-center rounded-md border border-gray-300 px-4 py-2 text-sm text-primary-500 hover:bg-gray-50/20 disabled:opacity-80"
+        className="relative ml-3 inline-flex items-center rounded-md border border-white/30 px-4 py-2 text-sm text-gray-100 hover:bg-white/10 disabled:opacity-80"
         onClick={nextPage}
         disabled={!canNextPage}
       >Próximo</button>
@@ -42,7 +42,7 @@ export const TableFooter = ({
     <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
       <div>
         {!isFiltering && (
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-gray-100">
             {total > 0 && (
               <>
                 Mostrando{' '}
@@ -68,8 +68,8 @@ export const TableFooter = ({
             disabled={!canPreviousPage}
             className="
               relative inline-flex items-center rounded-l-md 
-              border border-gray-300 px-2 py-2 text-sm font-medium text-gray-600 
-              hover:bg-gray-300/40 focus:z-20
+              border border-white/30 px-2 py-2 text-sm font-medium text-gray-100 
+              hover:bg-white/10 focus:z-20
               disabled:!bg-transparent disabled:!opacity-40
             "
           >
@@ -87,8 +87,8 @@ export const TableFooter = ({
             type="button"
             className="
               relative inline-flex items-center rounded-r-md
-              border border-gray-300 px-2 py-2 text-sm font-medium text-gray-600 
-              hover:bg-gray-300/40 focus:z-20 
+              border border-white/30 px-2 py-2 text-sm font-medium text-gray-100 
+              hover:bg-white/10 focus:z-20 
               disabled:!bg-transparent disabled:!opacity-40
             "
             onClick={nextPage}

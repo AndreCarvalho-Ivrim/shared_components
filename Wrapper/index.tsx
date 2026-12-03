@@ -11,7 +11,6 @@ import {
   ConnectionIcon,
   CompanyIcon,
   SquareCheckedIcon,
-  UserIcon,
   MyDocsIcon,
   NotificationIcon,
   LockIcon,
@@ -25,7 +24,6 @@ import {
   SupplyIconNew,
   EnvelopeIcon,
   ChatIcon,
-  SupportIcon,
   WhatsappIcon,
   WidgetIcon,
   DatabaseIcon,
@@ -172,53 +170,11 @@ export const getAsideItems = ({
   if (module_name === "Configurações") {
     defaultAsideItems = [
       {
-        id: "aside-item-perfil",
-        name: "Perfil",
-        href: handleRegexUrl('@hub:profile.home', user?.token),
-        icon: <UserIcon w={22} h={22} />,
-      },
-      {
         id: "aside-item-gallery",
         name: "Meus Docs.",
         href: handleRegexUrl('@hub:gallery.home', user?.token),
         icon: <MyDocsIcon w={22} h={22} />,
         disabled:!user?.permitions_slug?.includes(PossiblePermissions.PADRAO)
-      },
-      // {
-      //   id: "aside-item-closing-folder",
-      //   name: "Fechamentos Finan.",
-      //   href: handleRegexUrl('@hub:closing_folder.home', user?.token),
-      //   icon: <MyFinanceIcon w={22} h={22} />,
-      //   disabled: !user?.permitions_slug || !user.permitions_slug.some((permission) => permission === PossiblePermissions.FINANCIAL_CLOSINGS) ,
-      // },
-      {
-        id: 'aside-item-notification',
-        name: 'Notificações',
-        icon: <NotificationIcon w={22} h={22} />,
-        items: [
-          {
-            id: 'aside-subitem-all-notifications',
-            name: 'Todas',
-            href: handleRegexUrl('@hub:notification.all', user?.token)
-          }, {
-            id: 'aside-subitem-preferences',
-            name: 'Preferências',
-            href: handleRegexUrl('@hub:notification.preference', user?.token)
-          }, ...((
-            user?.permitions_slug?.includes(PossiblePermissions.ADMIN_HUB) ||
-            user?.permitions_slug?.includes(PossiblePermissions.MANAGE_NOTIFICATION)
-          ) ? [{
-            id: 'aside-subitem-create-notifications',
-            name: 'Criar Notificações',
-            href: handleRegexUrl('@hub:notification.create', user.token)
-          }] : [])
-        ]
-      },
-      {
-        id: "aside-item-support",
-        name: "Suporte",
-        href: handleRegexUrl('@hub:support.home', user?.token),
-        icon: <SupportIcon w={22} h={22} />
       },
     ];
   } else if(module_name === "Admin Panel"){
@@ -236,6 +192,28 @@ export const getAsideItems = ({
           href: handleRegexUrl('@hub:admin_panel.users', user.token),
           disabled: !canAccessAdminPanel,
           icon: <UsersIcon w="22" h="22" />,
+        }, {
+          id: 'aside-item-notification',
+          name: 'Notificações',
+          icon: <NotificationIcon w="22" h="22" />,
+          items: [
+            {
+              id: 'aside-subitem-all-notifications',
+              name: 'Todas',
+              href: handleRegexUrl('@hub:notification.all', user.token)
+            }, {
+              id: 'aside-subitem-preferences',
+              name: 'Preferências',
+              href: handleRegexUrl('@hub:notification.preference', user.token)
+            }, ...((
+              user.permitions_slug.includes(PossiblePermissions.ADMIN_HUB) ||
+              user.permitions_slug.includes(PossiblePermissions.MANAGE_NOTIFICATION)
+            ) ? [{
+              id: 'aside-subitem-create-notifications',
+              name: 'Criar Notificações',
+              href: handleRegexUrl('@hub:notification.create', user.token)
+            }] : [])
+          ]
         }, {
           id: "aside-item-admin-datas",
           name: "Admin Dados",
