@@ -6,6 +6,7 @@ import { NotificationType } from "../../../../shared-types/notification.type";
 import { handleRegexUrl } from "../../../../shared-types/utils/routes";
 import { getNotifications, markAsViewed } from "../../../services/notification";
 import notificationSound from "../../../assets/notification.mp3"
+import { isPinnedNotification } from "./isPinnedNotification";
 
 const alertNotification = new Audio(notificationSound)
 
@@ -85,7 +86,7 @@ export const useNotifications = () => {
     else navigate(url)
   }
   function onDetails(notification: NotificationType){
-    handleMarkAsViewed(notification.id, true)
+    if(!isPinnedNotification(notification)) handleMarkAsViewed(notification.id, true)
     showMessage((
       <div>
         <p className="text-gray-500">{notification.description}</p>
@@ -98,6 +99,7 @@ export const useNotifications = () => {
           onClick: () => {
             const url = handleRegexUrl(notification.redirect_to! as any, user?.token)
             if(url.slice(0,4) === 'http') window.location.href = url
+            else if(isPinnedNotification(notification)) window.open(`${window.location.origin}/#${url}`, '_blank')
             else navigate(url)
           },
           theme: 'primary',

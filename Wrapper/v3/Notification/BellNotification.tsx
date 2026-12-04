@@ -3,6 +3,7 @@ import { EnvelopeOpenIcon, NotificationIcon } from "../../../utils/icons"
 import { NotificationIconOrDefaultByType } from "./NotificationIconOrDefaultByType";
 import { shortclass } from "../../../utils/shortclass";
 import { useNotifications } from "./Hook";
+import { isPinnedNotification } from "./isPinnedNotification";
 
 export const BellNotification = () => {
   const {
@@ -78,13 +79,15 @@ export const BellNotification = () => {
                       className="flex-1 border-none outline-none ring-0"
                       onClick={() => onDetails(notification)}
                     />
-                    <button
-                      type="button"
-                      className="bg-gray-50/50 text-gray-700 border-none outline-none ring-0 px-3"
-                      onClick={() => handleMarkAsViewed(notification.id)}
-                    >
-                      <EnvelopeOpenIcon w={20} h={20}/>
-                    </button>
+                    {!isPinnedNotification(notification) && (
+                      <button
+                        type="button"
+                        className="bg-gray-50/50 text-gray-700 border-none outline-none ring-0 px-3"
+                        onClick={() => handleMarkAsViewed(notification.id)}
+                      >
+                        <EnvelopeOpenIcon w={20} h={20}/>
+                      </button>
+                    )}
                   </div>
                 </div>
               )):(
