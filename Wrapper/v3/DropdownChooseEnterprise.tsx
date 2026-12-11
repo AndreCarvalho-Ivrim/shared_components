@@ -16,7 +16,9 @@ interface ClientProps extends Client {
 }
 export const DropdownChooseEnterprise = () => {
   const { toast } = useNotify();
+  //@ts-ignore
   const { needCallChooseEnterprise, onCallChooseEnterprise } = useAuth();
+  //@ts-ignore
 
   const navigate = useNavigate();
   

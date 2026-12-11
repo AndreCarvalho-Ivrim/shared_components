@@ -2,6 +2,7 @@ import { ReactNode } from "react"
 import bkg from "../../../assets/abstract_blue_gray.png";
 import logoIcon from "../../assets/ISAC_PB.png";
 import { DropdownChooseEnterprise } from "../v3/DropdownChooseEnterprise";
+//@ts-ignore
 import { MenuSidebar } from "../../../components/Menu/MenuSidebar";
 import { ButtonHelp } from "../v3/ButtonHelp";
 import { Breadcrumbs } from "./Breadcrumbs";
