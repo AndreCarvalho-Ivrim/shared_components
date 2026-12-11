@@ -18,7 +18,14 @@ export const getUrls = (environment: 'front' | 'back' ) => {
       const PORTAL = import.meta.env.VITE_AUTH_URL;
       urls.wf = WF!;
       urls.portal = PORTAL!;
-    }catch(e){ }
+    }catch(e){
+      // @ts-ignore
+      const WF = process.env.REACT_APP_API_WF_URL;
+      // @ts-ignore
+      const PORTAL = process.env.REACT_APP_BASE_URL;
+      urls.wf = WF!;
+      urls.portal = PORTAL!;
+    }
     
     return urls
   }
