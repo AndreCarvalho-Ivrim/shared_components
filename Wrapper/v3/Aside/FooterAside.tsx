@@ -4,8 +4,8 @@ import { useAuth } from '../../../../contexts/AuthContext';
 import { getUrls } from '../../../services/conn/api';
 import { redirectToApp } from '../../../MenuSlider';
 import { AsideItems } from '.';
-import { Fragment, ReactNode } from 'react';
-import { AsideLiItem } from './AsideLiItem';
+import { ReactNode } from 'react';
+import { handleHubUrl } from '../../../../services/utils';
 
 export interface FooterAsideProps{
   footerItems?: (
@@ -29,7 +29,7 @@ export const FooterAside = ({ footerItems }: FooterAsideProps) => {
       <button
         type="button"
         onClick={() => redirectToApp(
-          { url: `${getUrls('front')?.portal}perfil` },
+          { url: `/perfil` },
           toast,
           navigate
         )}
@@ -46,7 +46,7 @@ export const FooterAside = ({ footerItems }: FooterAsideProps) => {
         {user?.picture ? (
           <img
             className="object-cover w-full h-full rounded-full"
-            src={user.picture}
+            src={handleHubUrl(user.picture)}
           />
         ):(
           user ? user.name.substr(0,2) :'..'
@@ -55,7 +55,7 @@ export const FooterAside = ({ footerItems }: FooterAsideProps) => {
       <button
         type="button"
         onClick={() => redirectToApp(
-          { url: `${getUrls('front')?.portal}perfil` },
+          { url: `/perfil` },
           toast,
           navigate
         )}

@@ -19,10 +19,12 @@ interface SlideOverProps{
     wrapper?: string,
     container?: string
   }
+  zIndex?: 'z-0' | 'z-10' | 'z-20' | 'z-30' | 'z-40' | 'z-50',
+  stickyTop?: boolean
 }
-export const SlideOver = ({ title, subtitle, children, header, isOpen, onClose, full, refContainer, classNames }: SlideOverProps) => (
+export const SlideOver = ({ title, subtitle, children, header, isOpen, onClose, full, refContainer, classNames, zIndex, stickyTop }: SlideOverProps) => (
   <Transition.Root show={isOpen} as={Fragment}>
-    <Dialog as="div" className="relative z-10" onClose={onClose}>
+    <Dialog as="div" className={`relative ${zIndex ?? 'z-10'}`} onClose={onClose}>
       <Transition.Child
         as={Fragment}
         enter="ease-in-out duration-500"
@@ -72,14 +74,18 @@ export const SlideOver = ({ title, subtitle, children, header, isOpen, onClose, 
                     </button>
                   </div>
                 </Transition.Child>
-                <div className="flex h-full flex-col overflow-y-scroll bg-white py-6 shadow-xl" ref={refContainer}>
+                <div className={`flex h-full flex-col overflow-y-scroll bg-white ${
+                  !!header || !!title ? 'py-6':''
+                  
+                  } shadow-xl`} ref={refContainer}>
                   {header ? (
                     <>
                       {header.mode === 'overwrite' ? header.content : (
-                        <>
+                        <div className={`${stickyTop ? 'sticky top-0 bg-white z-10':''}`}>
+                          {stickyTop && <div className="bg-white w-full h-10 mt-[-2.5rem]"/>}
                           {header.mode === 'prepend' && header.content}
                           {title && (
-                            <div className="px-4 sm:px-6">
+                            <div className={`px-4 sm:px-6`}>
                               <Dialog.Title className="text-lg font-semibold text-gray-800">{ title }</Dialog.Title>
                               {subtitle && (
                                 <span className='flex items-center gap-1 text-xs text-gray-500 -mt-0.5'>
@@ -89,22 +95,29 @@ export const SlideOver = ({ title, subtitle, children, header, isOpen, onClose, 
                             </div>
                           )}
                           {header.mode === 'append' && header.content}
-                        </>
-                      )}
-                    </>
-                  ):(
-                    <>
-                      {title && (
-                        <div className="px-4 sm:px-6">
-                          <Dialog.Title className="text-lg font-semibold text-gray-800">{ title }</Dialog.Title>
                         </div>
                       )}
                     </>
+                  ):(
+                    <div className={`${stickyTop ? 'sticky top-0 bg-white z-10':''}`}>
+                      {stickyTop && <div className="bg-white w-full h-10 mt-[-2.5rem]"/>}
+                      {title && (
+                        <div className={`px-4 sm:px-6`}>
+                          <Dialog.Title className="text-lg font-semibold text-gray-800">{ title }</Dialog.Title>
+                          {subtitle && (
+                            <span className='flex items-center gap-1 text-xs text-gray-500 -mt-0.5'>
+                              {subtitle}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   )}
                   <div className={classNames?.container ?? "relative mt-4 flex-1 px-4 sm:px-6"}>
                     { children }
                   </div>
                 </div>
+                <div className='hidden max-sm:flex-wrap sm:overflow-x-auto'/>
               </Dialog.Panel>
             </Transition.Child>
           </div>

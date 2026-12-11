@@ -31,8 +31,8 @@ export const Pagination = ({ pageIndex, totalPages, unloadedPages, goToPage }:{
               ${hidden ? 'hidden':'inline-flex'}
               ${
                 pageIndex === i ? 
-                'z-10 border-primary-500/50 bg-primary-300/30 text-primary-600':
-                'border-gray-300 hover:bg-gray-300/40 text-gray-500 hover:bg-gray-50'
+                'z-10 border-white/50 bg-gray-100/70 text-gray-800':
+                'border-white/30 hover:bg-white/10 text-gray-100'
               } 
             `}
             onClick={() => goToPage(

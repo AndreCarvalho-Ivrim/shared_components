@@ -11,7 +11,6 @@ import {
   ConnectionIcon,
   CompanyIcon,
   SquareCheckedIcon,
-  UserIcon,
   MyDocsIcon,
   NotificationIcon,
   LockIcon,
@@ -20,14 +19,19 @@ import {
   FlowIcon,
   TableIcon,
   PieChartIcon,
-  CompassIcon,
-  MyFinanceIcon,
   GameIconNew,
   CartIconNew,
   SupplyIconNew,
   EnvelopeIcon,
   ReceiptIcon,
+  ChatIcon,
+  WhatsappIcon,
+  WidgetIcon,
+  DatabaseIcon,
 } from "../utils/icons";
+
+import managedServiceIcon from '../assets/managed_service.png';
+import adminThemeIcon from '../assets/adminThemeIcon.png'
 
 import {
   AvailableWorkflowThemeType,
@@ -53,6 +57,7 @@ export interface WrapperProps {
   footerItems?: FooterAsideProps["footerItems"];
   breadcrumbs?: HeaderBreadcrumbs[];
   omit?: ("button-help" | "header" | "aside")[];
+  scrollYContainerRef?: React.RefObject<HTMLDivElement>
 }
 export function Wrapper({
   module_name,
@@ -64,6 +69,7 @@ export function Wrapper({
   isAdmin = false,
   omit = [],
   v = 3,
+  scrollYContainerRef
 }: WrapperProps) {
   const { user } = useAuth();
   const [publishedFlows, setPublishedFlows] = useState<WorkflowType[]>([]);
@@ -127,6 +133,7 @@ export function Wrapper({
           children,
           omit,
         }}
+        scrollYContainerRef={scrollYContainerRef}
       />
     );
 
@@ -161,69 +168,54 @@ export const getAsideItems = ({
 
   let defaultAsideItems: AsideItems[] = [];
 
-  if (module_name === "Configurações" || isAdmin) {
+  if (module_name === "Configurações") {
     defaultAsideItems = [
-      {
-        id: "aside-item-perfil",
-        name: "Perfil",
-        href: handleRegexUrl('@hub:profile.home', user?.token),
-        icon: <UserIcon w={22} h={22} />,
-      },
       {
         id: "aside-item-gallery",
         name: "Meus Docs.",
         href: handleRegexUrl('@hub:gallery.home', user?.token),
         icon: <MyDocsIcon w={22} h={22} />,
+        disabled:!user?.permitions_slug?.includes(PossiblePermissions.PADRAO)
       },
-      {
-        id: "aside-item-gallery",
-        name: "Fechamentos Finan.",
-        href: handleRegexUrl('@hub:closing_folder.home', user?.token),
-        icon: <MyFinanceIcon w={22} h={22} />,
-        disabled: !user?.permitions_slug || !user.permitions_slug.some((permission) => permission === PossiblePermissions.FINANCIAL_CLOSINGS) ,
-      },
-      {
-        id: 'aside-item-notification',
-        name: 'Notificações',
-        icon: <NotificationIcon w={22} h={22} />,
-        items: [
-          {
-            id: 'aside-subitem-all-notifications',
-            name: 'Todas',
-            href: handleRegexUrl('@hub:notification.all', user?.token)
-          }, {
-            id: 'aside-subitem-preferences',
-            name: 'Preferências',
-            href: handleRegexUrl('@hub:notification.preference', user?.token)
-          }, ...((
-            user?.permitions_slug?.includes(PossiblePermissions.ADMIN_HUB) ||
-            user?.permitions_slug?.includes(PossiblePermissions.MANAGE_NOTIFICATION)
-          ) ? [{
-            id: 'aside-subitem-create-notifications',
-            name: 'Criar Notificações',
-            href: handleRegexUrl('@hub:notification.create', user.token)
-          }] : [])
-        ]
-      }
     ];
-
+  } else if(module_name === "Admin Panel"){
     if (user && user.permitions_slug) {
       if (user.permitions_slug.includes(PossiblePermissions.ADMIN)) defaultAsideItems.push(...[
         {
-          id: "aside-item-admin-users",
+          id: "aside-item-admin-client",
           name: "Admin Empresa",
           href: handleRegexUrl('@hub:admin_panel.client', user.token),
           disabled: !canAccessAdminPanel,
           icon: <CompanyIcon w="22" h="22" />,
-        },
-        {
+        }, {
           id: "aside-item-admin-users",
           name: "Admin Usuários",
           href: handleRegexUrl('@hub:admin_panel.users', user.token),
           disabled: !canAccessAdminPanel,
           icon: <UsersIcon w="22" h="22" />,
-        },
-        {
+        }, {
+          id: 'aside-item-notification',
+          name: 'Notificações',
+          icon: <NotificationIcon w="22" h="22" />,
+          items: [
+            {
+              id: 'aside-subitem-all-notifications',
+              name: 'Todas',
+              href: handleRegexUrl('@hub:notification.all', user.token)
+            }, {
+              id: 'aside-subitem-preferences',
+              name: 'Preferências',
+              href: handleRegexUrl('@hub:notification.preference', user.token)
+            }, ...((
+              user.permitions_slug.includes(PossiblePermissions.ADMIN_HUB) ||
+              user.permitions_slug.includes(PossiblePermissions.MANAGE_NOTIFICATION)
+            ) ? [{
+              id: 'aside-subitem-create-notifications',
+              name: 'Criar Notificações',
+              href: handleRegexUrl('@hub:notification.create', user.token)
+            }] : [])
+          ]
+        }, {
           id: "aside-item-admin-datas",
           name: "Admin Dados",
           icon: <ProjectIcon w="22" h="22" />,
@@ -232,12 +224,14 @@ export const getAsideItems = ({
             {
               id: "aside-subitem-projetos",
               name: "Projetos",
+              icon: <ProjectIcon w="22" h="22" />,
               href: handleRegexUrl('@hub:admin_panel.projects', user.token),
               disabled: !canAccessAdminPanel,
             },
             {
               id: "aside-subitem-dashboards",
               name: "Dashboards",
+              icon: <WidgetIcon w="22" h="22" />,
               href: handleRegexUrl('@hub:admin_panel.dashboards', user.token),
               disabled: !canManagement,
             },
@@ -246,12 +240,13 @@ export const getAsideItems = ({
         {
           id: "aside-item-admin-integracoes",
           name: "Admin Integrações",
-          icon: <ConnectionIcon w="18" h="18" />,
+          icon: <ConnectionIcon w="22" h="22" />,
           disabled: !canAccessAdminPanel,
           items: [
             {
               id: "aside-subitem-whatsapp",
               name: "Whatsapp",
+              icon:<WhatsappIcon w="22" h="22" />,
               href: handleRegexUrl('@hub:admin_panel.integrations.whatsapp', user.token),
               disabled: !canAccessWhatsapp,
             }
@@ -287,13 +282,25 @@ export const getAsideItems = ({
           {
             id: 'aside-subitem-admin-hub-wf',
             name: 'Workflows',
+            icon: <FlowIcon w={22} h={22}/>,
             href: handleRegexUrl('@isac:admin_hub.workflows', user.token)
           }, ...(user.current_client === ivrimID ? [
             {
               id: "aside-subitem-admin-hub-companies",
               name: "Empresas",
+              icon: <CompanyIcon w="22" h="22" />,
               href: handleRegexUrl('@hub:admin_panel.companies', user.token),
-            },
+            }, {
+              id: "aside-subitem-admin-hub-users",
+              name: "Usuários por Empresas",
+              icon: <UsersIcon w="22" h="22" />,
+              href: handleRegexUrl('@hub:admin_panel.users_by_client', user.token)
+            }, {
+              id: "aside-subitem-admin-hub-docs",
+              name: "Documentos",
+              icon: <MyDocsIcon w={22} h={22} />,
+              href: handleRegexUrl('@hub:admin_panel.docs.home', user.token),
+            }
           ]:[])
         ]
       })
@@ -333,16 +340,18 @@ export const getAsideItems = ({
         disabled: !user?.permitions_slug?.includes(
           PossiblePermissions.ISAC
         ),
+      },{
+        id: 'aside-chatbot',
+        name: 'Chatbot',
+        icon: <ChatIcon w={22} h={22}/>,
+        href: handleRegexUrl('@isac:chatbot.home', user?.token),
+        disabled: !user?.permitions_slug?.includes(
+          PossiblePermissions.ISAC
+        ),
       }
     ];
     else if (['Co-Pilot Dashboard', 'Report'].includes(module_name)) defaultAsideItems = [
-      {    // VISIO
-        id: 'vision',
-        href: '#',
-        name: 'Vision',
-        icon: <CompassIcon w={22} h={22} />,
-        disabled: true
-      }, { // REPORT
+      { // REPORT
         id: 'report',
         href: handleRegexUrl('@isac:report.home', user?.token),
         name: 'Report',
@@ -435,16 +444,30 @@ export const getAsideItems = ({
 
   return defaultAsideItems;
 };
-export const IconByTheme = ({ theme, props = {}, children }: {
+export const IconByTheme = ({ theme, props = {}, children, self_adjustment = true }: {
   theme: AvailableWorkflowThemeType,
   children: ReactNode,
-  props?: IconProps
+  props?: IconProps,
+  self_adjustment?: boolean
 }) => {
   switch (theme) {
-    case "Cobrança": case "Financeiro": return <CobrancaIcon {...{ ...props, w: props.w ?? 22, h: props.h ?? 22 }} />;
-    case "Comercial": return <CartIconNew  {...{ ...props, w: props.w ?? 22, h: props.h ?? 22 }} />;
+    case "Cobrança": case "Financeiro": return <CobrancaIcon {...{ ...props, w: props.w ?? 22, h: props.h ?? 22 }} className={self_adjustment ?"-mt-1 mr-0.5" : undefined}/>;
+    case "Comercial": return <CartIconNew  {...{ ...props, w: props.w ?? 22, h: props.h ?? 22 }} className={self_adjustment ? "-mt-1": undefined}/>;
     case "Gamificação": return <GameIconNew  {...{ ...props, w: props.w ?? 22, h: props.h ?? 22 }} />;
-    case "Supply": return <SupplyIconNew {...{ ...props, w: props.w ?? 22, h: props.h ?? 22 }}  />;
+    case "Supply": return <SupplyIconNew {...{ ...props, w: props.w ?? 22, h: props.h ?? 22 }} className={self_adjustment ? "-mt-1": undefined}/>;
+    case "Field Management": return <img src={managedServiceIcon} style={{
+      filter: props.color === 'white' ? 'invert(1)':'',
+      marginTop: '-2px',
+      height: props.h ?? '27px',
+      width: props.w ?? '28px',
+    }}/>;
+    case "Gestão": case "Administrativo": return <img src={adminThemeIcon} style={{ 
+      filter: props.color === 'white' ? 'invert(1)':'',
+      marginTop: '-1px',
+      height: props.h ?? '24px',
+      width: props.w ?? '26px',
+    }}/>
+    case "Matriz": return <DatabaseIcon {...{ ...props, w: props.w ?? 22, h: props.h ?? 22 }} className={self_adjustment ? "-mt-1": undefined}/>;
     default: return <>{children}</>;
   }
 };

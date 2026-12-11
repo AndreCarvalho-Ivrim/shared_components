@@ -3,18 +3,20 @@ import { useAuth } from "../../../contexts/AuthContext";
 import { Client } from "../../../types";
 
 import logo from '../../assets/default-client.jpg';
-import colapse from "../../assets/colapse.svg"
 import { Dropdown } from "../../utils/Dropdown";
 import { useNotify } from "../../../contexts/NotifyContext";
 import { useNavigate } from "react-router-dom";
 import { hubRoutes } from "../../../shared-types/utils/routes";
 import { ModalEnterprise } from "./ModalEnterprise";
+import { ChevronDownIcon } from "../../utils/icons";
+import { handleHubUrl } from "../../../services/utils";
 
 interface ClientProps extends Client {
   active?: boolean
 }
 export const DropdownChooseEnterprise = () => {
   const { toast } = useNotify();
+  const { needCallChooseEnterprise, onCallChooseEnterprise } = useAuth();
 
   const navigate = useNavigate();
   
@@ -22,6 +24,7 @@ export const DropdownChooseEnterprise = () => {
   const [client, setClient] = useState<ClientProps>();
   const [clients, setClients] = useState<ClientProps[]>([]);
   const [modalIsOpen, setModalIsOpen] = useState(false);
+  const [keepUrl, setKeepUrl] = useState(false);
 
   useEffect(() => {
     if (!user || !user.clients) return;
@@ -43,6 +46,16 @@ export const DropdownChooseEnterprise = () => {
       })
     ]);
   }, [user]);
+  useEffect(() => {
+    if(needCallChooseEnterprise){
+      setModalIsOpen(true);
+      setKeepUrl(true)
+      onCallChooseEnterprise(false);
+    }
+  },[needCallChooseEnterprise]);
+  useEffect(() => {
+    if(!modalIsOpen && keepUrl) setKeepUrl(false);
+  },[modalIsOpen]);
 
   async function handleChangeClient(client_id: string, client_name: string) {
     if (!user) return;
@@ -55,7 +68,9 @@ export const DropdownChooseEnterprise = () => {
 
     const pathname = window.location.hash ? window.location.hash.slice(1) : '/'
 
-    if(!globalRoutes.includes(pathname)) navigate('/')
+    if(!keepUrl){
+      if(!globalRoutes.includes(pathname)) navigate('/')
+    }
 
     toast.promise(changeClient(client_id, client_name, user.token), {
       'pending': 'Alterando empresa',
@@ -90,7 +105,7 @@ export const DropdownChooseEnterprise = () => {
                 {client.picture ? (
                   <img
                     className="object-cover min-w-[100%] w-full h-full rounded-md"
-                    src={client.picture}
+                    src={handleHubUrl(client.picture)}
                     onError={(e) => {
                       let img = e.target as HTMLImageElement;
                       if(img.src !== logo) img.src = logo;
@@ -100,7 +115,6 @@ export const DropdownChooseEnterprise = () => {
               </>
             ) : '..'}
           </div>
-          <img src={colapse}/>
         </div>
       }
     >
@@ -121,7 +135,7 @@ export const DropdownChooseEnterprise = () => {
               <img
                 alt={c.nome_fantasia}
                 className="rounded-full object-cover w-6 h-6"
-                src={c.picture ?? logo}
+                src={handleHubUrl(c.picture ?? logo)}
                 onError={(e) => {
                   let img = e.target as HTMLImageElement;
                   if(img.src !== logo) img.src = logo;
