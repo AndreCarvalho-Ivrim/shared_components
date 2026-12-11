@@ -99,6 +99,7 @@ export const CompanyWorkflowBadges = () => {
     if (!user?.clients?.length) return;
     setLoadingCounts(true);
 
+    //@ts-ignore
     const isDedicatedServer = !!import.meta.env.VITE_RELATIVE_URL;
 
     const mainServerClients = isDedicatedServer ? [] : user.clients.filter(
