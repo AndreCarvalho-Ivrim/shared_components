@@ -27,6 +27,7 @@ import {
   WhatsappIcon,
   WidgetIcon,
   DatabaseIcon,
+  ReceiptIcon,
 } from "../utils/icons";
 
 import managedServiceIcon from '../assets/managed_service.png';
@@ -250,6 +251,23 @@ export const getAsideItems = ({
               disabled: !canAccessWhatsapp,
             }
           ],
+        }, {
+          id: 'aside-admin-Licenses',
+          name: 'Admin Licenças',
+          icon: <ReceiptIcon w="22" h="22" />,
+          items: [
+            {
+              id: 'aside-subitem-admin-licenses-manage',
+              name: 'Gerenciar Licença',
+              href: handleRegexUrl('@hub:admin_panel.licenses.manage', user.token)
+            }, ...(user.current_client === ivrimID && user.permitions_slug.includes(PossiblePermissions.ADMIN_HUB) ? [
+              {
+                id: "aside-subitem-admin-licenses-service-available",
+                name: "Serviços Disponíveis",
+                href: handleRegexUrl('@hub:admin_panel.licenses.service_available', user.token),
+              }
+            ] : [])
+          ]
         },
       ]);
       if (user.permitions_slug.includes(PossiblePermissions.ADMIN_HUB)) defaultAsideItems.push({
