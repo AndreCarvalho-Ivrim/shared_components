@@ -1,3 +1,4 @@
+import { jwtDecode } from "jwt-decode";
 import { storageKeys } from "../../contexts/AuthContext";
 import { ResultAndResponse, User, PossiblePermissions, Permition } from "../../shared-types";
 import { getDomain } from "../../shared-types/utils/routes";
@@ -26,15 +27,27 @@ export async function me(token: string) : Promise<ResponseMeAuth>{
 
   console.log('[request-refresh-user]');
   try{
-    const { data } = await portal.get<User>('/auth/me', headerBearer(token));
+    let { data } = await portal.get<User>('/auth/me', headerBearer(token));
     
     let permitions = handleFormatPermitionsSlug(data.permitions) as PossiblePermissions[];
     data.permitions_slug = permitions;
     data.token = token;
 
-    handleRedirectToDedicatedServer(data, token);
+    const jwt = decodeToken(token);
     
-    cachedUser.set(data);
+    //@ts-ignore
+    if(data?.user_category?.slug !== jwt?.userCategory?.slug){
+      const res = await changeCurrentClient(data.current_client, token);
+
+      if(res.result && res.data) data = res.data! as any;
+      else return {
+        result: false,
+        response: 'Não foi possível atualizar o token do usuário'
+      }
+    }else{
+      handleRedirectToDedicatedServer(data, token);
+      cachedUser.set(data);
+    }
 
     return {
       result: true,
@@ -191,4 +204,24 @@ function handleFormatPermitionsSlug(permitions: undefined | any | any[]) : strin
   ) return permitions;
 
   return [];
+}
+interface JwtPayload {
+  clientId: string,
+  userCategory: {
+    slug: string,
+    permitionSlugs: string[],
+    client_id: string,
+    name: string,
+    depth?: number
+  },
+  exp: number,
+  iat: number,
+  sub: string
+}
+function decodeToken(token: string): JwtPayload | null {
+  try {
+    return jwtDecode<JwtPayload>(token);
+  } catch {
+    return null;
+  }
 }
